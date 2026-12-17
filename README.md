@@ -8,17 +8,17 @@ Cloudflare Pages: crie um projeto Pages com envio direto de arquivos e envie a p
 Os dois entregam HTTPS, que o modo offline exige.
 
 ## 2. Instalar no iPhone
-Abra o endereço no Safari, toque em Compartilhar e em Adicionar à Tela de Início. Depois da primeira abertura o app funciona offline. Ao publicar uma versão nova, troque o número em const C='jcd-v1' no sw.js.
+Abra o endereço no Safari, toque em Compartilhar e em Adicionar à Tela de Início. O funcionamento offline ainda não está implementado no service worker atual. A comunicação com o ChatGPT requer internet.
 
 ## 3. Conectar o ChatGPT pelo Atalhos (sem senha)
-Precisa do app ChatGPT instalado e com a sua conta. No app Atalhos, crie um atalho chamado exatamente Jornada ChatGPT, com estas ações, nesta ordem:
-1. Obter Área de Transferência
-2. Perguntar ao ChatGPT, usando a Área de Transferência como entrada
-3. Copiar para a Área de Transferência, com a resposta
-4. Abrir URLs, com o endereço do seu app
+Precisa do app ChatGPT instalado, com a sua conta, e da ação Perguntar ao ChatGPT disponível no Atalhos. No iPhone, crie um atalho chamado exatamente Jornada ChatGPT com estas ações:
+1. Obter Área de Transferência.
+2. Perguntar ao ChatGPT, usando a Área de Transferência como entrada. Se houver opção de conversa nova, use-a para cada pedido.
+3. Copiar para a Área de Transferência, com a resposta do ChatGPT (não o pedido).
+4. Abrir URLs: https://abelportuga.github.io/Jornada-com-Deus/#retorno
 
-No app, aba Professor, toque em Enviar ao ChatGPT (Atalhos). Ao voltar, toque em Colar da área de transferência. O app valida a resposta antes de usar.
-Este fluxo ainda não foi testado em iPhone real. Se algo falhar, copiar e colar continua valendo.
+No Jornada com Deus, use Estudar com ChatGPT (Atalhos), Consultar professor (Atalhos) ou Buscar leituras com ChatGPT (Atalhos). O app prepara a pergunta, copia-a e inicia o atalho. Ao retornar, tenta ler a resposta e confere o identificador do pedido, a data e a etapa antes de aplicar. Se o iOS bloquear a leitura automática, volte ao mesmo navegador/aplicativo de origem e toque em Receber resposta do ChatGPT, permitindo colar. Safari e o app instalado na tela inicial podem ter armazenamentos separados: teste primeiro no Safari. Não envie respostas ou dados pessoais na URL.
+As leituras recebidas exigem conferência da fonte e aprovação; as ações propostas pela IA também exigem aprovação. A conexão oficial e o fluxo automático em um iPhone real ainda não foram verificados. A opção manual permanece disponível, inclusive para outros dispositivos e navegadores. Nenhuma senha, chave de API ou sessão da conta é armazenada no Jornada com Deus.
 
 ## 4. Entrar com o ChatGPT (OAuth)
 A OpenAI oferece o login Continuar com o ChatGPT, com uso do plano, para apps de código aberto e locais. App hospedado remotamente depende de aprovação pelo formulário de interesse da OpenAI. Esse acesso gera respostas e não dá acesso às suas conversas. Para trazer conversas antigas, use a exportação de dados do próprio ChatGPT.
@@ -36,4 +36,4 @@ Aba Estudos, Currículo e mapa de conhecimentos: 20 temas da formação bíblica
 Fontes oficiais com link (CNBB, Catecismo, Compêndio e Vatican News) e as que você adicionar. A busca olha aulas salvas, diário, cartões e conversas importadas e mostra a origem. A conferência de referências confirma livro e capítulo na Bíblia católica, não o versículo nem o texto.
 
 ## 9. Buscar as leituras com a IA
-Aba Hoje, Buscar as leituras com a IA. O app monta o pedido (hoje ou amanhã), você o leva à sua IA, pelo mesmo atalho Jornada ChatGPT ou copiando e colando, e cola a resposta. O app só aceita se a data estiver certa, a IA tiver confirmado em fonte oficial e as referências existirem na Bíblia católica. Ele mostra o link da fonte para você conferir e só guarda depois de você tocar em Usar estas leituras. A IA informa só as referências, não o texto.
+Aba Hoje, Buscar as leituras com a IA. O app monta o pedido (hoje ou amanhã), você o envia à sua IA pelo mesmo atalho Jornada ChatGPT ou copiando e colando. A resposta do atalho é importada no retorno quando o navegador permite; caso contrário, use Receber resposta do ChatGPT ou o método manual. O app só aceita se a data estiver certa, a IA tiver confirmado em fonte oficial e as referências existirem na Bíblia católica. Ele mostra o link da fonte para você conferir e só guarda depois de você tocar em Usar estas leituras. A IA informa só as referências, não o texto.
