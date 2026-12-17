@@ -199,7 +199,7 @@ return `<div class=c><span class=m style="text-transform:capitalize">${data}</sp
 ${nx?`<p class=m>Próxima atividade: ${nx.t}, ${e(nx.n)}</p>`:''}</div>
 <div class=c><h3>Etapas de hoje</h3>
 ${L.map((s,i)=>`<div class=st><b>${i<f?'✓':i===f?'▶':'○'}</b><span style="flex:1;${i<f?'color:var(--mut)':''}">${s[0]}</span><small>${D.modo==='profundo'?'livre':s[1]+' min'}</small></div>`).join('')}
-${f<n?`<button data-a=ok>Concluir: ${L[f][0]}</button>`:`<p><b>Formação de hoje concluída.</b> Que a Palavra continue com você durante o dia.</p>`}
+${f<n?`<button data-a=inicioIA>Estudar com ChatGPT (Atalhos)</button><button class=g data-a=ok>Concluir: ${L[f][0]}</button>`:`<p><b>Formação de hoje concluída.</b> Que a Palavra continue com você durante o dia.</p>`}
 ${f?`<button class=g data-a=volta>Voltar uma etapa</button>`:''}
 <p class=m>O app guarda a etapa em que você parou. Se fechar, é só voltar. Abra a aba Professor para pedir a aula ao ChatGPT.</p></div>
 <div class=c><h3>Liturgia de hoje</h3><p><b>${LI.dia}, ${LI.sem}</b><br>${LI.T}. Cor litúrgica: ${LI.cor}.<br>${LI.ciclo}.</p><p class=m>Calculado pelo calendário litúrgico. Solenidades, festas e memórias do Brasil: confira na CNBB.</p><a href="${VN}" target=_blank rel=noopener>Palavra do dia, Vatican News</a></div>
@@ -211,7 +211,7 @@ ${f?`<button class=g data-a=volta>Voltar uma etapa</button>`:''}
 <button class="g ${LD?'':'sel'}" data-a=ldata data-v=0 id=l0>Hoje</button><button class="g ${LD?'sel':''}" data-a=ldata data-v=1 id=l1>Amanhã</button><button data-a=lgerar>Gerar pedido</button>
 <textarea id=lq readonly style="display:none"></textarea>
 <button data-a=lchat>Copiar pedido e abrir ChatGPT</button>
-<button class=g id=lb style="display:none" data-a=latalho>Enviar ao ChatGPT (Atalhos)</button>
+<button id=lb data-a=latalho>Buscar leituras com ChatGPT (Atalhos)</button>
 <p class=m><a href="https://chatgpt.com/" target="_blank" rel="noopener noreferrer">Abrir ChatGPT manualmente</a>. Cole e envie o pedido na sua própria conta. Depois copie a resposta e volte aqui para conferir.</p>
 <textarea id=lr placeholder="Cole aqui o JSON da resposta"></textarea>
 <button data-a=lvalida>Conferir resposta</button><button class=g data-a=lcola>Colar da área de transferência</button>
@@ -229,8 +229,8 @@ function vProf(){
 const D=dia(),L=etapas(D.modo),f=Math.min(D.feitas,L.length-1),au=aulaAtual();
 return `<div class=c><h2>Professor</h2><p class=m>Etapa atual: <b>${L[f][0]}</b>. Você leva o pacote até a sua IA (${e(S.perfil.ia)}) e traz a resposta de volta, copiando e colando ou, no ChatGPT, pelo Atalhos do iPhone (veja o README).</p>
 <textarea id=dv placeholder="Dúvida ou resposta do aluno para esta etapa (opcional)"></textarea>
-<button data-a=pchat>Copiar pedido e abrir ChatGPT</button>
-<button class=g data-a=gerar>Ver pedido antes de enviar</button><button class=g data-a=atalho>Enviar ao ChatGPT (Atalhos)</button>
+<button data-a=atalho>Consultar professor (Atalhos)</button><button class=g data-a=pchat>Copiar pedido e abrir ChatGPT</button>
+<button class=g data-a=gerar>Ver pedido antes de enviar</button>
 <p class=m>O pedido inclui a etapa atual, as leituras, sua dúvida e o contexto de estudo autorizado. Usa a conta que estiver aberta no ChatGPT; o app não acessa senhas nem conversas da conta. <a href="https://chatgpt.com/" target="_blank" rel="noopener noreferrer">Abrir ChatGPT manualmente</a>.</p>
 <textarea id=pk readonly style="display:none"></textarea>
 <button class=g id=cp data-a=copiar style="display:none">Copiar pacote</button>
@@ -272,8 +272,49 @@ ${S.diario.filter(x=>x.t.toLowerCase().includes(q)).slice().reverse().map(x=>`<d
 <button class=g data-a=imp>Restaurar</button><button class=g data-a=apaga>${conf?'Confirmar: apagar tudo':'Apagar tudo'}</button><p id=bm class=m></p></div>`}
 
 const VW={hoje:vHoje,prof:vProf,est:vEst,ag:vAg,jor:vJor};
+const PKEY='jcd:pedido-atalho';
+function pedidoPendente(){try{return JSON.parse(localStorage.getItem(PKEY)||'null')}catch(x){return null}}
+function avisoRetorno(t){$('#av').textContent=t}
+function limpaPedido(){try{localStorage.removeItem(PKEY)}catch(x){}}
+function retornoHtml(){return pedidoPendente()?'<div class=c><p class=m>Existe uma solicitação do ChatGPT em andamento. Se já recebeu a resposta, importe-a neste aparelho.</p><button data-a=receber>Receber resposta do ChatGPT</button><button class=g data-a=cancelarPedido>Cancelar pedido</button></div>':''}
+async function enviarAtalho(tipo){
+ const D=dia(),f=Math.min(D.feitas,etapas(D.modo).length-1),k=tipo==='lit'?add(hoje(),LD):hoje();
+ const p={id:crypto.randomUUID(),tipo,k,f,modo:D.modo,ts:Date.now()};
+ const t=(tipo==='lit'?LPROMPT(k,new Date(k+'T12:00:00')):pacote($('#dv')?.value.trim()||''))+
+ '\nInclua também no objeto JSON o campo "jornada_id" com o valor "'+p.id+'". Não altere esse identificador.';
+ try{await navigator.clipboard.writeText(t);localStorage.setItem(PKEY,JSON.stringify(p))}
+ catch(x){avisoRetorno('Não foi possível preparar o atalho. Use a opção manual.');return}
+ avisoRetorno('Pedido preparado. Execute o atalho Jornada ChatGPT e volte com a resposta.');
+ location.href='shortcuts://run-shortcut?name='+encodeURIComponent('Jornada ChatGPT');
+}
+async function receberAtalho(){
+ const p=pedidoPendente();
+ if(!p){avisoRetorno('Não há pedido pendente neste navegador. Volte ao mesmo aplicativo onde iniciou o estudo.');return}
+ if(Date.now()-p.ts>86400000){limpaPedido();draw();avisoRetorno('Pedido expirado. Inicie outra solicitação.');return}
+ let t,o;
+ try{t=await navigator.clipboard.readText()}catch(x){avisoRetorno('O iPhone não liberou a leitura. Toque em Receber resposta do ChatGPT e permita colar, ou use a opção manual.');return}
+ try{o=JSON.parse(t.replace(/\x60\x60\x60json|\x60\x60\x60/g,'').trim())}catch(x){avisoRetorno('A resposta ainda não está disponível em JSON. Confira o atalho.');return}
+ if(!o||o.jornada_id!==p.id){avisoRetorno('A resposta não corresponde ao pedido pendente. Confira o atalho ou importe manualmente.');return}
+ if(p.tipo==='lit'){
+  if(p.k!==hoje()&&p.k!==add(hoje(),1)){avisoRetorno('A data do pedido não corresponde a hoje ou amanhã. Faça nova solicitação.');return}
+  LD=p.k===hoje()?0:1;tab='hoje';draw();$('#lr').value=t;A.lvalida();
+  if($('#le').textContent)return;
+  limpaPedido();avisoRetorno('Leituras recebidas. Confira a fonte e toque em Usar estas leituras.');
+  $('#lo').scrollIntoView({block:'center'});
+ }else{
+  const D=dia(),f=Math.min(D.feitas,etapas(D.modo).length-1);
+  if(p.k!==hoje()||p.modo!==D.modo||p.f!==f){avisoRetorno('A etapa mudou desde o envio. Não importei a resposta para evitar misturar estudos.');return}
+  const m=check(o);if(m){avisoRetorno(m);return}
+  delete o.jornada_id;D.aula[f]=o;limpaPedido();save();tab='prof';draw();avisoRetorno('Aula recebida e aplicada à etapa atual.');
+ }
+}
+function verificaRetorno(){
+ if(location.hash!=='#retorno')return;
+ try{history.replaceState(null,'',location.pathname+location.search)}catch(x){}
+ receberAtalho();
+}
 function draw(){
-$('#v').innerHTML=VW[tab]();
+$('#v').innerHTML=retornoHtml()+VW[tab]();
 document.querySelectorAll('#n button').forEach(b=>b.classList.toggle('on',b.dataset.v===tab));
 $('#av').textContent=falha?'Não foi possível salvar neste navegador. Use o backup.':''}
 
@@ -293,6 +334,7 @@ location.assign('https://chatgpt.com/');
 }
 
 const A={
+receber:()=>receberAtalho(),cancelarPedido:()=>{limpaPedido();draw()},inicioIA:()=>{tab="prof";draw();return enviarAtalho("aula")},
 tab:v=>{tab=v;rv=false;conf=false;draw();scrollTo(0,0)},
 modo:v=>{dia().modo=v;save();draw()},
 ok:()=>{const D=dia();D.feitas++;if(D.feitas>=etapas(D.modo).length)D.fim=hoje();save();draw()},
@@ -312,7 +354,7 @@ $('#br').innerHTML=R.slice(0,15).map(r=>{const i=r[1].toLowerCase().indexOf(k),b
 ldata:v=>{LD=+v;$('#l0').classList.toggle('sel',!LD);$('#l1').classList.toggle('sel',!!LD)},
 lgerar:()=>{const k=add(hoje(),LD),q=$('#lq');q.value=LPROMPT(k,new Date(k+'T12:00:00'));q.style.display='block';$('#lb').style.display='inline-block';q.select()},
 lchat:()=>{const k=add(hoje(),LD);$('#lb').style.display='inline-block';return abrirChatGPT('#lq','#le',LPROMPT(k,new Date(k+'T12:00:00')))},
-latalho:async()=>{try{await navigator.clipboard.writeText($('#lq').value)}catch(x){$('#le').textContent='Não consegui copiar o pedido. Copie do campo acima.';return}location.href='shortcuts://run-shortcut?name='+encodeURIComponent('Jornada ChatGPT')},
+latalho:()=>enviarAtalho('lit'),
 lcola:async()=>{try{$('#lr').value=await navigator.clipboard.readText()}catch(x){$('#le').textContent='Não consegui ler a área de transferência. Cole no campo.';return}A.lvalida()},
 lvalida:()=>{
 const k=add(hoje(),LD),t=$('#lr').value.replace(/```json|```/g,'').trim();let o,m='';
@@ -345,7 +387,7 @@ S.importados=S.importados||[];S.importados.push({id:Date.now(),t:c.title||'Sem t
 tog:v=>{const x=(S.importados||[]).find(i=>String(i.id)===v);if(x){x.ia=!x.ia;save();$('#il').innerHTML=impHtml()}},
 rmi:v=>{S.importados=(S.importados||[]).filter(i=>String(i.id)!==v);save();$('#il').innerHTML=impHtml()},
 pchat:()=>{$('#cp').style.display='inline-block';return abrirChatGPT('#pk','#er',pacote($('#dv').value.trim()))},
-atalho:async()=>{const t=pacote($('#dv').value.trim());try{await navigator.clipboard.writeText(t)}catch(x){$('#er').textContent='Não consegui copiar o pacote. Use “Gerar pacote de aula” e copie à mão.';return}location.href='shortcuts://run-shortcut?name='+encodeURIComponent('Jornada ChatGPT')},
+atalho:()=>enviarAtalho('aula'),
 cola:async()=>{try{$('#rs').value=await navigator.clipboard.readText()}catch(x){$('#er').textContent='Não consegui ler a área de transferência. Cole no campo acima.';return}A.valida()},
 gerar:()=>{const p=$('#pk');p.value=pacote($('#dv').value.trim());p.style.display='block';$('#cp').style.display='inline-block';p.select()},
 copiar:()=>{const p=$('#pk');p.select();try{navigator.clipboard.writeText(p.value).catch(()=>document.execCommand('copy'))}catch(x){try{document.execCommand('copy')}catch(y){}}},
@@ -383,6 +425,8 @@ document.addEventListener('change',ev=>{const t=ev.target;if(t.dataset&&t.datase
 $('#n').innerHTML=[['hoje','Hoje'],['prof','Professor'],['est','Estudos'],['ag','Agenda'],['jor','Jornada']].map(x=>`<button data-a=tab data-v=${x[0]}>${x[1]}</button>`).join('');
 if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
 draw();
+window.addEventListener('hashchange',verificaRetorno);
+verificaRetorno();
 </script>
 </body>
 </html>
